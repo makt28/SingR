@@ -54,12 +54,16 @@ shell_checks() {
 }
 
 go_checks() {
-    local tags
+    local tags ldflags
     tags="$(cat release/DEFAULT_BUILD_TAGS_OTHERS)"
+    # 和发布构建、上游 test.yml 一样带 release/LDFLAGS：其中的 -checklinkname=0 是
+    # badlinkname 的前提（1.14.5 起 oomkiller 链接 encoding/json.encoderCache，
+    # 不带它 cmd/sing-box 的测试二进制直接链接失败）。
+    ldflags="$(cat release/LDFLAGS)"
     # shellcheck disable=SC2086
     run "go vet（SingR 自有包）" go vet -tags "${tags}" "${GO_PACKAGES[@]}"
     # shellcheck disable=SC2086
-    run "go test（SingR 自有包）" go test -tags "${tags}" ${SINGR_GO_TEST_FLAGS--race} "${GO_PACKAGES[@]}"
+    run "go test（SingR 自有包）" go test -tags "${tags}" -ldflags "${ldflags}" ${SINGR_GO_TEST_FLAGS--race} "${GO_PACKAGES[@]}"
 }
 
 case "${1:-all}" in
