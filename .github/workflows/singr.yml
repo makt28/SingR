@@ -42,6 +42,6 @@ jobs:
         uses: actions/setup-go@v5
         with:
           # 与 release.yml / Dockerfile 一致：跟随上游 sing-box 自己构建用的版本。
-          go-version: "1.26.10"
+          go-version: "1.26.11"
       - name: Vet and test SingR packages
         run: bash scripts/test-all.sh go
