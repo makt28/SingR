@@ -218,6 +218,21 @@ func (c *rateLimitedPacketConn) WritePacket(buffer *buf.Buffer, destination M.So
 	return c.PacketConn.WritePacket(buffer, destination)
 }
 
+// FrontHeadroom / RearHeadroom pass the inner writer's headroom through.
+// Copy loops size their buffers by N.CalculateFrontHeadroom(destination),
+// which only walks wrappers that expose it; uot.Conn (anytls / naive UDP)
+// writes its header in place with ExtendHeader, so hiding it here makes
+// every UoT reply panic the whole process. Not done via Upstream(): sing
+// also unwraps Upstream() chains for counters and splice, which could
+// route bytes around the limiter.
+func (c *rateLimitedPacketConn) FrontHeadroom() int {
+	return N.CalculateFrontHeadroom(c.PacketConn)
+}
+
+func (c *rateLimitedPacketConn) RearHeadroom() int {
+	return N.CalculateRearHeadroom(c.PacketConn)
+}
+
 // blockedConn is returned by RoutedConnection when the connection must not
 // go through: an audit rule rejects the destination, or the user is over
 // their device limit. The underlying conn is closed up front; any further
